@@ -25,20 +25,22 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Calculdora(isVip: Boolean, prices: List<Double>) {
+fun Calculdora(isVip: Boolean, prices: List<Double>, client: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp)
     ){
+        val client = getCustomerName(client)
         val subtotal = calculateSubtotal(prices)
         val discount = calculateDiscount(subtotal = subtotal, isVip = isVip)
         val shipping = calculateShipping(subtotal)
         val finalPrice = calculateFinalPrice(subtotal = subtotal, shipping = shipping, discount = discount)
+        Text(text = "Cliente: $client")
         Text(text = "Cliente Vip: $isVip")
         Text(text = "subtotal $subtotal")
-        Text(text = "Frete: -$shipping")
-        Text(text = "Desconto: $discount")
+        Text(text = "Frete: $shipping")
+        Text(text = "Desconto: -$discount")
         Text(text = "Total: $finalPrice")
     }
 }
@@ -47,16 +49,18 @@ fun Calculdora(isVip: Boolean, prices: List<Double>) {
 @Composable
 fun CalculadoraPreview() {
     AndroidplaygroundTheme {
-        Calculdora(true, listOf(1.0,2.0,3.0))
+        Calculdora(true, listOf(10.0,20.0,30.0), null, )
     }
 }
 
 fun calculateSubtotal(
-    prices: List<Double>
+    prices: List<Double?>
 ): Double {
     var total = 0.0
     for(price in prices){
-        total += price
+        if(price != null) {
+            total += price
+        }
     }
     return total
 }
@@ -73,9 +77,10 @@ fun calculateShipping(
 
 fun calculateDiscount(
     subtotal: Double,
-    isVip: Boolean
+    isVip: Boolean?
 ): Double {
-    if(isVip){
+    var vip:Boolean = isVip ?: true
+    if(vip){
         return subtotal*0.15
     }else if( subtotal > 1000.0){
         return subtotal*0.1
@@ -91,6 +96,26 @@ fun calculateFinalPrice(
 ): Double{
     return subtotal + shipping - discount
 }
+
+fun getCustomerName(name: String?): String{
+    if(name != null){
+        return name
+    }else{
+        return "Visitante"
+    }
+}
+
+fun countValidProducts(products: List<Double?>): Int{
+    var counter: Int = 0
+    for(product in products){
+        if(product != null){
+            counter++
+        }
+    }
+    return counter
+}
+
+
 
 
 
