@@ -40,8 +40,6 @@ fun Calculdora(isVip: Boolean, prices: List<Double>, client: String? = null) {
         Text(text = "Cliente Vip: $isVip")
         Text(text = "subtotal $subtotal")
         Text(text = "Frete: $shipping")
-        Text(text = "Desconto: -$discount")
-        Text(text = "Total: $finalPrice")
     }
 }
 
@@ -56,12 +54,7 @@ fun CalculadoraPreview() {
 fun calculateSubtotal(
     prices: List<Double?>
 ): Double {
-    var total = 0.0
-    for(price in prices){
-        if(price != null) {
-            total += price
-        }
-    }
+    var total = prices.filterNotNull().sum()
     return total
 }
 
@@ -106,14 +99,43 @@ fun getCustomerName(name: String?): String{
 }
 
 fun countValidProducts(products: List<Double?>): Int{
-    var counter: Int = 0
-    for(product in products){
-        if(product != null){
-            counter++
-        }
-    }
-    return counter
+    return products.filterNotNull().count()
 }
+
+fun calculateAverage(prices: List<Double?>): Double{
+    val averagePrice = prices.filterNotNull().average()
+
+    return averagePrice
+}
+
+fun applyDiscount(
+    prices: List<Double>,
+    discount: Double = 20.00
+): List<Double>{
+    return prices.map{ it*(1 - discount/100.0) }
+}
+
+fun removeDuplicates(numbers: List<Int>): Set<Int>{
+    var result: Set<Int> = numbers as Set<Int>
+
+    return result
+}
+
+fun findProduct(products: List<String>, name: String): String? {
+    var result: String? = products.find{ it.equals(name, ignoreCase = true) }
+
+    return result
+}
+
+
+fun findMostExpensive(prices: List<Double?>): Double?{
+    return prices.filterNotNull().max()
+}
+
+fun findCheapest(prices: List<Double?>): Double?{
+    return prices.filterNotNull().min()
+}
+
 
 
 
